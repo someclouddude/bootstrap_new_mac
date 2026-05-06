@@ -4,7 +4,7 @@
 #   - python@3.12 (latest patch)
 #   - node@lts (JavaScript runtime)
 #   - deno@latest (JavaScript/TypeScript runtime)
-#   - npm:typescript@latest
+#   - npm:typescript@5
 #   - terraform@latest
 #   - opentofu@1.10 (latest patch)
 #   - pulumi@latest
@@ -83,7 +83,7 @@ install_tools() {
     "python@3.12"
     "node@lts"
     "deno@latest"
-    "npm:typescript@latest"
+    "npm:typescript@5"
     # Keep both: many teams still use terraform while others have moved to opentofu.
     "terraform@latest"
     "opentofu@1.10"
@@ -112,8 +112,7 @@ verify_tools() {
   if have deno; then deno --version || true; else warn "deno not on PATH"; fi
   if have tsc; then tsc --version || true; else warn "tsc not on PATH"; fi
   if have terraform; then terraform version || true; else warn "terraform not on PATH"; fi
-  if have opentofu; then opentofu version || true;
-  elif have tofu; then tofu version || true; else warn "OpenTofu not on PATH"; fi
+  if have opentofu; then opentofu version || true; elif have tofu; then tofu version || true; else warn "OpenTofu not on PATH"; fi
   if have pulumi; then pulumi version || true; else warn "pulumi not on PATH"; fi
   if have kubectl; then kubectl version --client=true || true; else warn "kubectl not on PATH"; fi
   if have helm; then helm version --short || true; else warn "helm not on PATH"; fi
