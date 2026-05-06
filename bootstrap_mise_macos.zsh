@@ -110,7 +110,13 @@ verify_tools() {
   if have python3; then python3 --version || true; else warn "python3 not on PATH"; fi
   if have node; then node --version || true; else warn "node not on PATH"; fi
   if have deno; then deno --version || true; else warn "deno not on PATH"; fi
-  if have tsc; then tsc --version || true; else warn "tsc not on PATH"; fi
+  if have tsc; then
+    tsc --version || true
+  elif have npm; then
+    npm list -g typescript --depth=0 || warn "TypeScript package not found in global npm packages"
+  else
+    warn "TypeScript check skipped (neither tsc nor npm found on PATH)"
+  fi
   if have terraform; then terraform version || true; else warn "terraform not on PATH"; fi
   if have opentofu; then opentofu version || true; elif have tofu; then tofu version || true; else warn "OpenTofu not on PATH"; fi
   if have pulumi; then pulumi version || true; else warn "pulumi not on PATH"; fi
