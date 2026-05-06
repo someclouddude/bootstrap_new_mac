@@ -1,11 +1,19 @@
 #!/usr/bin/env zsh
 # macOS bootstrap for mise and core tools
-# Installs: Homebrew (if missing), mise, and tools via mise:
+# Installs: Homebrew (if missing), mise, and common DevOps tools via mise:
 #   - python@3.12 (latest patch)
+#   - node@lts (JavaScript runtime)
+#   - deno@latest (JavaScript/TypeScript runtime)
+#   - npm:typescript@5
+#   - terraform@latest
 #   - opentofu@1.10 (latest patch)
+#   - pulumi@latest
+#   - awscli@latest
 #   - kubectl@latest
 #   - helm@latest
-#   - awscli@latest
+#   - jq@latest
+#   - yq@latest
+#   - gh@latest
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -73,10 +81,19 @@ ensure_mise() {
 install_tools() {
   local tools=(
     "python@3.12"
+    "node@lts"
+    "deno@latest"
+    "npm:typescript@5"
+    # Keep both: many teams still use terraform while others have moved to opentofu.
+    "terraform@latest"
     "opentofu@1.10"
+    "pulumi@latest"
     "kubectl@latest"
     "helm@latest"
     "awscli@latest"
+    "jq@latest"
+    "yq@latest"
+    "gh@latest"
   )
 
   for t in "${tools[@]}"; do
@@ -91,11 +108,24 @@ install_tools() {
 verify_tools() {
   log "Verifying installed tool versions…"
   if have python3; then python3 --version || true; else warn "python3 not on PATH"; fi
-  if have opentofu; then opentofu version || true;
-  elif have tofu; then tofu version || true; else warn "OpenTofu not on PATH"; fi
+  if have node; then node --version || true; else warn "node not on PATH"; fi
+  if have deno; then deno --version || true; else warn "deno not on PATH"; fi
+  if have tsc; then
+    tsc --version || true
+  elif have npm; then
+    npm list -g typescript --depth=0 || warn "TypeScript package not found in global npm packages"
+  else
+    warn "TypeScript check skipped (neither tsc nor npm found on PATH)"
+  fi
+  if have terraform; then terraform version || true; else warn "terraform not on PATH"; fi
+  if have opentofu; then opentofu version || true; elif have tofu; then tofu version || true; else warn "OpenTofu not on PATH"; fi
+  if have pulumi; then pulumi version || true; else warn "pulumi not on PATH"; fi
   if have kubectl; then kubectl version --client=true || true; else warn "kubectl not on PATH"; fi
   if have helm; then helm version --short || true; else warn "helm not on PATH"; fi
   if have aws; then aws --version || true; else warn "aws not on PATH"; fi
+  if have jq; then jq --version || true; else warn "jq not on PATH"; fi
+  if have yq; then yq --version || true; else warn "yq not on PATH"; fi
+  if have gh; then gh --version | head -n1 || true; else warn "gh not on PATH"; fi
 }
 
 trust_project_config() {
